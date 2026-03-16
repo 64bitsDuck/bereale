@@ -12,6 +12,9 @@ export default defineNuxtConfig({
     baseURL: './'
   },
 
+  css: ['~/assets/css/main.css'],
+
+  modules: ['@nuxtjs/tailwindcss'],
 
   runtimeConfig: {
     public: {
