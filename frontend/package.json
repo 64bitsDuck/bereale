@@ -9,12 +9,14 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "node": "rsync -av --delete ./node_modules/@capacitor/ /mnt/c/users/fp411812/appmobile-tp/node_modules/@capacitor/",
-    "android": "nuxt build && npx cap sync android && rsync -av --delete ./android/ /mnt/c/users/fp411812/appmobile-tp/android/ && printf 'sdk.dir=C\\\\:\\\\\\\\Users\\\\\\\\fp411812\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Android\\\\\\\\Sdk' > /mnt/c/users/fp411812/appmobile-tp/android/local.properties"  },
+    "android": "nuxt build && npx cap sync android && rsync -av --delete ./android/ /mnt/c/users/fp411812/appmobile-tp/android/ && printf 'sdk.dir=C\\\\:\\\\\\\\Users\\\\\\\\fp411812\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Android\\\\\\\\Sdk' > /mnt/c/users/fp411812/appmobile-tp/android/local.properties"
+  },
   "dependencies": {
     "@capacitor/android": "^8.1.0",
     "@capacitor/camera": "^8.0.1",
     "@capacitor/cli": "^7.5.0",
     "@capacitor/core": "^8.1.0",
+    "@capacitor/geolocation": "^8.2.0",
     "@capacitor/share": "^8.0.1",
     "@iconify/vue": "^5.0.0",
     "nuxt": "^4.3.1",
