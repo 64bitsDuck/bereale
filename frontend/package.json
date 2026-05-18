@@ -17,6 +17,7 @@
     "@capacitor/cli": "^7.5.0",
     "@capacitor/core": "^8.1.0",
     "@capacitor/geolocation": "^8.2.0",
+    "@capacitor/google-maps": "^8.0.1",
     "@capacitor/share": "^8.0.1",
     "@iconify/vue": "^5.0.0",
     "nuxt": "^4.3.1",

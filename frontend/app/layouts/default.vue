@@ -19,6 +19,10 @@ import { Icon } from '@iconify/vue'
           <Icon icon="heroicons:map-pin" class="text-white w-6 h-6" />
           <span class="text-xs text-gray-500">Annonces</span>
         </NuxtLink>
+        <NuxtLink to="/map" class="flex flex-col items-center gap-1">
+          <Icon icon="heroicons:map" class="text-white w-6 h-6" />
+          <span class="text-xs text-gray-500">Carte</span>
+        </NuxtLink>
         <NuxtLink to="/account" class="flex flex-col items-center gap-1">
         <Icon icon="heroicons:user" class="text-white w-6 h-6" />
         <span class="text-xs text-gray-500">Compte</span>
