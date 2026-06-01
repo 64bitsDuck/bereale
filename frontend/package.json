@@ -8,9 +8,9 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "node": "rsync -av --delete ./node_modules/@capacitor/ /mnt/c/users/fp411812/appmobile-tp/node_modules/@capacitor/",
-    "android": "nuxt build && npx cap sync android && rsync -av --delete ./android/ /mnt/c/users/fp411812/appmobile-tp/android/ && printf 'sdk.dir=C\\\\:\\\\\\\\Users\\\\\\\\fp411812\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Android\\\\\\\\Sdk' > /mnt/c/users/fp411812/appmobile-tp/android/local.properties"
-  },
+    "node": "rsync -av --delete ./node_modules/@capacitor/ /mnt/c/users/Moi/appmobile-tp/node_modules/@capacitor/",
+    "android": "nuxt build && npx cap sync android && rsync -av --delete ./android/ /mnt/c/users/Moi/appmobile-tp/android/ && printf 'sdk.dir=C\\\\:\\\\\\\\Users\\\\Moi\\\\AppData\\\\Local\\\\Android\\\\Sdk' > /mnt/c/users/Moi/appmobile-tp/android/local.properties"
+    },
   "dependencies": {
     "@capacitor/android": "^8.1.0",
     "@capacitor/camera": "^8.0.1",

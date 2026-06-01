@@ -13,6 +13,7 @@ const error = ref('')
 const selectedAd = ref<any>(null)
 const routeInfo = ref<any>(null)
 const userPosition = ref<{ lat: number; lng: number } | null>(null)
+let currentPolylineIds: string[] = []
 
 const initMap = async () => {
   try {
@@ -96,14 +97,69 @@ const getRoute = async (lat1: number, lng1: number, lat2: number, lng2: number) 
       `https://maps.googleapis.com/maps/api/directions/json?origin=${lat1},${lng1}&destination=${lat2},${lng2}&key=${GOOGLE_MAPS_API_KEY}&language=fr`
     )
     if (response.routes?.length > 0) {
-      const leg = response.routes[0].legs[0]
+      const route = response.routes[0];
+      const leg = route.legs[0];
+      
       routeInfo.value = {
         distance: leg.distance.text,
         duration: leg.duration.text,
       }
+
+      if (currentPolylineIds.length > 0 && map) {
+        await map.removePolylines(currentPolylineIds);
+        currentPolylineIds = [];
+      }
+
+      if (route.overview_polyline?.points && map) {
+        const path = decodePolyline(route.overview_polyline.points);
+        currentPolylineIds = await map.addPolylines([{
+          path: path,
+          strokeColor: '#8b5cf6',
+          strokeWeight: 5,
+        }]);
+      }
     }
   } catch (e) {
     console.error('Route error', e)
+  }
+}
+
+const decodePolyline = (encoded: string) => {
+  const poly = [];
+  let index = 0, len = encoded.length;
+  let lat = 0, lng = 0;
+
+  while (index < len) {
+    let b, shift = 0, result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    let dlat = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
+    lat += dlat;
+
+    shift = 0;
+    result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20);
+    let dlng = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
+    lng += dlng;
+
+    poly.push({ lat: lat / 1e5, lng: lng / 1e5 });
+  }
+  return poly;
+}
+
+const closePopup = async () => {
+  selectedAd.value = null;
+  routeInfo.value = null;
+  if (currentPolylineIds.length > 0 && map) {
+    await map.removePolylines(currentPolylineIds);
+    currentPolylineIds = [];
   }
 }
 
@@ -149,7 +205,7 @@ onUnmounted(async () => {
           <span class="text-xs font-bold px-3 py-1 rounded-full" style="background-color: #4c1d95">
             {{ selectedAd.city }}
           </span>
-          <button @click="selectedAd = null; routeInfo = null" class="text-gray-500 text-xs">✕</button>
+          <button @click="closePopup" class="text-gray-500 text-xs">✕</button>
         </div>
         <h2 class="font-black text-base">{{ selectedAd.title }}</h2>
         <p class="text-gray-400 text-sm mt-1 line-clamp-2">{{ selectedAd.description }}</p>

@@ -27,6 +27,7 @@ services:
     working_dir: /app
     volumes:
       - ./frontend:/app
+      - /mnt/c:/mnt/c
     ports:
       - "3000:3000"
     command: npm run dev -- --host 0.0.0.0
