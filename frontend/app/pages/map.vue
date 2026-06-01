@@ -21,8 +21,8 @@ const initMap = async () => {
     if (APP_ENV === 'mobile') {
       await Geolocation.requestPermissions()
       const position = await Geolocation.getCurrentPosition({
-        timeout: 30000,
-        enableHighAccuracy: false,
+        timeout: 90000,
+        enableHighAccuracy: true,
       })
       lat = position.coords.latitude
       lng = position.coords.longitude
@@ -109,7 +109,7 @@ const getRoute = async (lat1: number, lng1: number, lat2: number, lng2: number) 
 
 onMounted(async () => {
   await nextTick()
-  await new Promise(resolve => setTimeout(resolve, 500)) // attendre 500ms
+  await new Promise(resolve => setTimeout(resolve, 500))
   await initMap()
 })
 
