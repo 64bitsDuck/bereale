@@ -1,5 +1,7 @@
 <script setup>
+import { ref } from 'vue'
 import { Share } from '@capacitor/share'
+import { useNotifications } from '~/composables/useNotifications'
 
 const props = defineProps({
   post: { type: Object, required: true },
@@ -9,6 +11,30 @@ const props = defineProps({
 const emit = defineEmits(['save', 'cancel'])
 
 const description = ref(props.post.description)
+
+const { sendNotification } = useNotifications()
+const newComment = ref('')
+const simulatedComments = ref([])
+
+const postComment = () => {
+  if (!newComment.value.trim()) return
+
+  // 1. On ajoute visuellement ton commentire à la liste locale
+  simulatedComments.value.push({
+    id: Date.now(),
+    author: 'Moi',
+    text: newComment.value.trim(),
+    date: new Date().toLocaleDateString('fr-FR')
+  })
+
+  newComment.value = ''
+
+  sendNotification(
+    'Nouveau commentaire 💬',
+    'Un autre utilisateur a réagi à cette publication !',
+    6000
+  )
+}
 
 const sharePost = async () => {
   try {
@@ -52,6 +78,40 @@ const sharePost = async () => {
       <!-- Mode view -->
       <div v-if="mode === 'view'">
         <p class="text-gray-200 leading-relaxed mb-6">{{ post.description }}</p>
+
+        <div class="border-t border-gray-800 pt-6 mt-6 mb-6">
+          <h3 class="font-bold text-sm mb-4">Commentaires ({{ simulatedComments.length }})</h3>
+
+          <div class="space-y-4 mb-4">
+            <div v-for="comment in simulatedComments" :key="comment.id" class="bg-gray-900 p-3 rounded-2xl border border-gray-800">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-bold text-xs" style="color: #a78bfa">{{ comment.author }}</span>
+                <span class="text-xs text-gray-500">{{ comment.date }}</span>
+              </div>
+              <p class="text-sm text-gray-300">{{ comment.text }}</p>
+            </div>
+            <p v-if="simulatedComments.length === 0" class="text-xs text-gray-600 italic">Soyez le premier à commenter.</p>
+          </div>
+
+          <div class="flex gap-2">
+            <input
+              v-model="newComment"
+              type="text"
+              placeholder="Ajouter un commentaire..."
+              class="flex-1 bg-gray-900 border border-gray-700 text-white rounded-full px-4 py-2 text-sm outline-none focus:border-purple-500"
+              @keyup.enter="postComment"
+            />
+            <button 
+              @click="postComment" 
+              class="px-4 py-2 rounded-full font-bold text-sm text-white disabled:opacity-50" 
+              style="background-color: #7c3aed"
+              :disabled="!newComment.trim()"
+            >
+              Publier
+            </button>
+          </div>
+        </div>
+
         <button @click="sharePost" class="w-full py-3 rounded-full font-bold text-sm" style="background-color: #7c3aed">
           ↗ Partager ce post
         </button>

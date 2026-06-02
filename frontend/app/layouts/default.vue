@@ -1,5 +1,13 @@
 <script setup>
 import { Icon } from '@iconify/vue'
+import { onMounted } from 'vue'
+import { useNotifications } from '~/composables/useNotifications'
+
+const { requestPermission } = useNotifications()
+
+onMounted(async () => {
+  await requestPermission()
+})
 </script>
 
 <template>

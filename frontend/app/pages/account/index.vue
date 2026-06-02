@@ -38,15 +38,34 @@ const passwordForm = reactive({
 })
 
 const updatePassword = async () => {
-  const res = await fetch(`${apiUrl}/api/user/password`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token.value}`
-    },
-    body: JSON.stringify(passwordForm)
-  })
-  if (res.ok) alert('Mot de passe modifié')
+  if (!token.value) {
+    alert('Session expirée, veuillez vous reconnecter.')
+    return
+  }
+
+  try {
+    const res = await fetch(`${apiUrl}/api/user/password`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': `Bearer ${token.value}`
+      },
+      body: JSON.stringify(passwordForm)
+    })
+
+    if (res.ok) {
+      alert('Mot de passe modifié')
+      passwordForm.current_password = ''
+      passwordForm.password = ''
+      passwordForm.password_confirmation = ''
+    } else {
+      const errorData = await res.json()
+      alert(errorData.message || 'Erreur lors de la modification')
+    }
+  } catch (err) {
+    console.error('Password update network error:', err)
+  }
 }
 
 const uploadAvatar = async (event) => {
@@ -95,7 +114,11 @@ const takePicture = async () => {
       <!-- Avatar -->
       <div class="rounded-3xl bg-gray-950 border border-gray-800 p-6 flex flex-col items-center">
         <div class="w-20 h-20 rounded-full overflow-hidden mb-4" style="background-color: #4c1d95">
-          <img v-if="user?.avatar" :src="`${apiUrl}/storage/${user.avatar}`" class="w-full h-full object-cover" />
+          <img 
+            v-if="user?.avatar" 
+            :src="user.avatar.startsWith('http') ? user.avatar : `${apiUrl}/storage/${user.avatar.replace(/^\/?storage\//, '')}`" 
+            class="w-full h-full object-cover" 
+          />
           <div v-else class="w-full h-full flex items-center justify-center text-2xl font-black">
             {{ user?.firstname?.[0] }}{{ user?.lastname?.[0] }}
           </div>
@@ -119,7 +142,14 @@ const takePicture = async () => {
         <span class="text-gray-600">→</span>
       </NuxtLink>
 
-      <!-- Profil -->
+      <NuxtLink to="/account/ads" class="flex items-center justify-between w-full rounded-2xl bg-gray-950 border border-gray-800 p-5">
+        <div>
+          <p class="font-bold text-sm">Mes Annonces</p>
+          <p class="text-gray-500 text-xs mt-0.5">Gérer mes offres et ma géolocalisation</p>
+        </div>
+        <span class="text-gray-600">→</span>
+      </NuxtLink>
+
       <div class="rounded-3xl bg-gray-950 border border-gray-800 p-6">
         <h2 class="font-black text-sm uppercase tracking-widest mb-4" style="color: #8b5cf6">Profil</h2>
         <div class="space-y-3">

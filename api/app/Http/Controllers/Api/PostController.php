@@ -4,12 +4,11 @@ use App\Models\Post;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
-    /**
-     * Display a listing of all posts.
-     */
     public function index()
     {
         return Post::with('user')->latest()->paginate(10);
@@ -54,9 +53,19 @@ class PostController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
+        $imagePath = $request->image;
+
+        if ($request->filled('image') && str_starts_with($request->image, 'data:image')) {
+            $imageParts = explode(";base64,", $request->image);
+            $imageBase64 = base64_decode($imageParts[1]);
+            $fileName = Str::uuid() . '.png';
+            Storage::disk('public')->put('posts/' . $fileName, $imageBase64);
+            $imagePath = asset('storage/posts/' . $fileName);
+        }
+
         $post = Post::create([
             'description' => $request->description,
-            'image' => $request->image,
+            'image' => $imagePath,
             'user_id' => $user->id,
         ]);
         $post->load('user');
@@ -70,10 +79,21 @@ class PostController extends Controller
     {
         $user = Auth::user();
         $post = Post::where('user_id', $user->id)->findOrFail($id);
+        $imagePath = $request->image;
+
+        if ($request->filled('image') && str_starts_with($request->image, 'data:image')) {
+            $imageParts = explode(";base64,", $request->image);
+            $imageBase64 = base64_decode($imageParts[1]);
+            $fileName = Str::uuid() . '.png';
+            Storage::disk('public')->put('posts/' . $fileName, $imageBase64);
+            $imagePath = asset('storage/posts/' . $fileName);
+        }
+
         $post->update([
             'description' => $request->description,
-            'image' => $request->image,
+            'image' => $imagePath,
         ]);
+        
         $post->load('user');
         return $post;
     }

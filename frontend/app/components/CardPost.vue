@@ -1,10 +1,27 @@
 <script setup>
+import { ref } from 'vue'
 import { Share } from '@capacitor/share'
+import { useNotifications } from '~/composables/useNotifications'
 
 const props = defineProps({
   post: { type: Object, required: true },
   showLink: { type: Boolean, default: true }
 })
+
+const { sendNotification } = useNotifications()
+const isLiked = ref(false)
+
+const toggleLike = () => {
+  isLiked.value = !isLiked.value
+  
+  if (isLiked.value) {
+    sendNotification(
+      'Nouveau like 👍', 
+      'Quelqu’un d’autre a aimé ce post !', 
+      5000
+    )
+  }
+}
 
 const sharePost = async () => {
   try {
@@ -51,9 +68,15 @@ const sharePost = async () => {
         <NuxtLink v-if="showLink" :to="'/posts/' + post.id" class="text-xs font-semibold px-4 py-2 rounded-full" style="background-color: #7c3aed">
           Voir →
         </NuxtLink>
-        <button @click="sharePost" class="text-gray-500 text-xs flex items-center gap-1">
-          ↗ Partager
-        </button>
+        <div v-else></div> <div class="flex items-center gap-4">
+          <button @click="toggleLike" class="text-xs flex items-center gap-1 transition-colors" :class="isLiked ? 'text-red-500 font-bold' : 'text-gray-500'">
+            {{ isLiked ? '❤️ Liké' : '🤍 Liker' }}
+          </button>
+          
+          <button @click="sharePost" class="text-gray-500 text-xs flex items-center gap-1">
+            ↗ Partager
+          </button>
+        </div>
       </div>
     </div>
   </div>

@@ -1,25 +1,41 @@
 import { ref } from 'vue'
 
 export const usePosts = () => {
-  const posts = ref([])
-  const post = ref(null)
+  const posts = ref<any[]>([])
+  const post = ref<any>(null)
+  const currentPage = ref(1)
+  const hasMore = ref(true)
+  
   const { public: { APP_ENV, WEBAPI_URL, APPAPI_URL } } = useRuntimeConfig()
   const apiUrl = APP_ENV === 'mobile' ? APPAPI_URL : WEBAPI_URL
 
-  // Get all posts (public)
-  const fetchPosts = async () => {
-    const response = await $fetch(`${apiUrl}/api/posts`)
-    posts.value = response.data
+  const fetchPosts = async (reset = false) => {
+    if (reset) {
+      currentPage.value = 1
+      posts.value = []
+      hasMore.value = true
+    }
+
+    if (!hasMore.value) return
+
+    const response: any = await $fetch(`${apiUrl}/api/posts?page=${currentPage.value}`)
+    
+    if (response.data && response.data.length > 0) {
+      posts.value = [...posts.value, ...response.data]
+      currentPage.value++
+      hasMore.value = response.next_page_url !== null
+    } else {
+      hasMore.value = false
+    }
   }
 
-  // Get a single post (public)
   const fetchPost = async (id: string) => {
     post.value = await $fetch(`${apiUrl}/api/posts/${id}`)
   }
 
   // Get authenticated user's posts
   const fetchUserPosts = async () => {
-    const response = await $fetch(`${apiUrl}/api/user/posts`, {
+    const response: any = await $fetch(`${apiUrl}/api/user/posts`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     })
     posts.value = response.data
@@ -39,7 +55,7 @@ export const usePosts = () => {
       body: data,
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     })
-    posts.value.push(newPost)
+    posts.value.unshift(newPost)
     return newPost
   }
 
@@ -66,5 +82,16 @@ export const usePosts = () => {
     if (post.value?.id === id) post.value = null
   }
 
-  return { posts, post, fetchPosts, fetchPost, fetchUserPosts, fetchUserPost, createPost, updatePost, deletePost }
+  return { 
+    posts, 
+    post, 
+    hasMore, 
+    fetchPosts, 
+    fetchPost, 
+    fetchUserPosts, 
+    fetchUserPost, 
+    createPost, 
+    updatePost, 
+    deletePost 
+  }
 }
